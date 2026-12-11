@@ -79,10 +79,11 @@ export default function Home() {
     e.preventDefault();
     if(!supabase) return;
     if(reg.password !== reg.confirm) { setMessage("Passwords do not match."); return; }
-    if(!reg.email.toLowerCase().endsWith("@ncf.edu.ph")) { setMessage("Please use your NCF school email address."); return; }
+    const normalizedEmail = reg.email.trim().toLowerCase();
+    if(!normalizedEmail.endsWith("@gbox.ncf.edu.ph") && !normalizedEmail.endsWith("@ncf.edu.ph")) { setMessage("Please use your NCF school email address ending in @gbox.ncf.edu.ph."); return; }
     setBusy(true); setMessage("");
     const {data,error} = await supabase.auth.signUp({
-      email:reg.email,password:reg.password,
+      email:normalizedEmail,password:reg.password,
       options:{ data:{ role:"applicant", first_name:reg.first_name, last_name:reg.last_name, student_id:reg.student_id, contact_number:reg.contact_number, course:reg.course, year_level:reg.year_level } }
     });
     setBusy(false);
@@ -157,7 +158,7 @@ export default function Home() {
     <section className="auth-panel">
       {mode==="login" ? <form className="auth-form" onSubmit={signIn}>
         <h2>Welcome back</h2><p className="muted">Log in with your NCF school email.</p>
-        <label>School email *</label><input type="email" required placeholder="name@ncf.edu.ph" value={email} onChange={e=>setEmail(e.target.value)}/>
+        <label>School email *</label><input type="email" required placeholder="yourname@gbox.ncf.edu.ph" value={email} onChange={e=>setEmail(e.target.value)}/>
         <label>Password *</label><input type="password" required placeholder="Enter your password" value={password} onChange={e=>setPassword(e.target.value)}/>
         <div className="form-row between"><label className="check"><input type="checkbox" checked={remember} onChange={e=>setRemember(e.target.checked)}/> Remember me</label><button type="button" className="text-button" onClick={()=>setMessage("Contact OSA to request a password reset, or use the Supabase password recovery email flow.")}>Forgot password?</button></div>
         <button className="primary full" disabled={busy}>{busy?"Logging in...":"Log In"}</button>
@@ -173,7 +174,7 @@ export default function Home() {
           <div><label>Contact number *</label><input required value={reg.contact_number} onChange={e=>setReg({...reg,contact_number:e.target.value})}/></div>
           <div><label>Course / Program *</label><select required value={reg.course} onChange={e=>setReg({...reg,course:e.target.value})}><option value="">Select course</option>{["BS Information Technology","BS Computer Science","BS Business Administration","BS Accountancy","Bachelor of Elementary Education","Bachelor of Secondary Education","Other"].map(x=><option key={x}>{x}</option>)}</select></div>
           <div><label>Year level *</label><select required value={reg.year_level} onChange={e=>setReg({...reg,year_level:e.target.value})}><option value="">Select year</option>{["1st Year","2nd Year","3rd Year","4th Year","5th Year"].map(x=><option key={x}>{x}</option>)}</select></div>
-          <div className="span-2"><label>School email *</label><input type="email" required placeholder="name@ncf.edu.ph" value={reg.email} onChange={e=>setReg({...reg,email:e.target.value})}/></div>
+          <div className="span-2"><label>School email *</label><input type="email" required placeholder="yourname@gbox.ncf.edu.ph" value={reg.email} onChange={e=>setReg({...reg,email:e.target.value})}/></div>
           <div><label>Password *</label><input type="password" minLength={8} required value={reg.password} onChange={e=>setReg({...reg,password:e.target.value})}/></div>
           <div><label>Confirm password *</label><input type="password" minLength={8} required value={reg.confirm} onChange={e=>setReg({...reg,confirm:e.target.value})}/></div>
         </div>
